@@ -11,6 +11,7 @@ import React from 'react';
  *  - resolvedIssues: number
  */
 const StatsBar = ({ totalIssues, openIssues, inProgressIssues, resolvedIssues }) => {
+  const hasIssues = totalIssues > 0;
   return (
     <div
       style={{
@@ -22,30 +23,38 @@ const StatsBar = ({ totalIssues, openIssues, inProgressIssues, resolvedIssues })
         borderRadius: '8px',
       }}
     >
-      <div style={{ textAlign: 'center', color: '#555' }}>
-        <div style={{ fontSize: 2.2, fontWeight: 600, marginBottom: 4 }}>
-          {totalIssues}
+      {hasIssues ? (
+        <>
+          <div style={{ textAlign: 'center', color: '#555' }}>
+            <div style={{ fontSize: 2.2, fontWeight: 600, marginBottom: 4 }}>
+              {totalIssues}
+            </div>
+            <div>Total Issues</div>
+          </div>
+          <div style={{ textAlign: 'center', color: '#555' }}>
+            <div style={{ fontSize: 2.2, fontWeight: 600, marginBottom: 4, color: '#28a745' }}>
+              {openIssues}
+            </div>
+            <div>Open</div>
+          </div>
+          <div style={{ textAlign: 'center', color: '#555' }}>
+            <div style={{ fontSize: 2.2, fontWeight: 600, marginBottom: 4, color: '#ffc107' }}>
+              {inProgressIssues}
+            </div>
+            <div>In Progress</div>
+          </div>
+          <div style={{ textAlign: 'center', color: '#555' }}>
+            <div style={{ fontSize: 2.2, fontWeight: 600, marginBottom: 4, color: '#17a2b8' }}>
+              {resolvedIssues}
+            </div>
+            <div>Resolved</div>
+          </div>
+        </>
+      ) : (
+        <div style={{ textAlign: 'center', color: '#888', fontSize: 0.9, padding: '2rem' }}>
+          <span style={{ fontStyle: 'italic' }}>No issues yet — add one above!</span>
         </div>
-        <div>Total Issues</div>
-      </div>
-      <div style={{ textAlign: 'center', color: '#555' }}>
-        <div style={{ fontSize: 2.2, fontWeight: 600, marginBottom: 4, color: '#28a745' }}>
-          {openIssues}
-        </div>
-        <div>Open</div>
-      </div>
-      <div style={{ textAlign: 'center', color: '#555' }}>
-        <div style={{ fontSize: 2.2, fontWeight: 600, marginBottom: 4, color: '#ffc107' }}>
-          {inProgressIssues}
-        </div>
-        <div>In Progress</div>
-      </div>
-      <div style={{ textAlign: 'center', color: '#555' }}>
-        <div style={{ fontSize: 2.2, fontWeight: 600, marginBottom: 4, color: '#17a2b8' }}>
-          {resolvedIssues}
-        </div>
-        <div>Resolved</div>
-      </div>
+      )}
     </div>
   );
 };

@@ -1,47 +1,95 @@
 import React from 'react';
 
+type Issue = {
+  _id: string;
+  title: string;
+  description: string;
+  status: 'Open' | 'In Progress' | 'Resolved';
+  priority: 'Low' | 'Medium' | 'High';
+  tag: 'Bug' | 'Feature' | 'Enhancement';
+};
+
 /**
- * IssueList — simple list of issues.
+ * IssueList — list of issues with per-row actions.
  *
  * Props:
  *  - issues: Issue[]
  *  - onStatusChange: (id: string, newStatus: string) => void
+ *  - onEdit: (id: string) => void
+ *  - onDelete: (id: string) => void
  */
-const IssueList = ({ issues, onStatusChange }) => {
+const IssueList = ({ issues, onStatusChange, onEdit, onDelete }) => {
+  const hasIssues = issues.length > 0;
   return (
     <div style={{ maxWidth: '700px', margin: '0 auto', padding: '1rem' }}>
       <h2>Issues</h2>
-      {issues.length === 0 ? (
-        <p>No issues found.</p>
+      {!hasIssues ? (
+        <p style={{ textAlign: 'center', color: '#888', fontStyle: 'italic' }}>No issues yet — add one above!</p>
       ) : (
         <ul style={{ listStyle: 'none', padding: 0 }}>
           {issues.map((issue) => (
             <li
-              key={issue._id || issue.id}
+              key={issue._id}
               style={{
                 border: '1px solid #dee2e6',
                 borderRadius: '8px',
                 padding: '1rem',
                 marginBottom: '0.75rem',
                 background: '#fff',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div>
-                  <strong>{issue.title}</strong>
-                  <div style={{ fontSize: 0.85, color: '#777' }}>
-                    {issue.status} · {issue.priority} · {issue.tag}
-                  </div>
+              <div style={{ flex: 1 }}>
+                <strong>{issue.title}</strong>
+                <div style={{ fontSize: 0.85, color: '#777', marginTop: 0.25 }}>
+                  {issue.status} · {issue.priority} · {issue.tag}
                 </div>
+              </div>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
                 <select
-                  value={issue.status}
-                  onChange={(e) => onStatusChange(issue._id || issue.id, e.target.value)}
-                  style={{ padding: '0.25rem 0.5rem', borderRadius: '4px', border: '1px solid #ccc', fontSize: 0.85 }}
+                  style={{
+                    padding: '0.25rem 0.5rem',
+                    borderRadius: '4px',
+                    border: '1px solid #ccc',
+                    fontSize: 0.85,
+                  }}
+                  onChange={(e) => onStatusChange(issue._id, e.target.value)}
                 >
                   <option value="Open">Open</option>
                   <option value="In Progress">In Progress</option>
                   <option value="Resolved">Resolved</option>
                 </select>
+                <button
+                  onClick={() => onEdit(issue._id)}
+                  style={{
+                    padding: '0.25rem 0.75rem',
+                    border: '1px solid #6c757d',
+                    borderRadius: '4px',
+                    background: '#f8f9fa',
+                    color: '#6c757d',
+                    fontSize: 0.85,
+                    cursor: 'pointer',
+                    marginLeft: '0.25rem',
+                  }}
+                >
+                  Edit
+                </button>
+                <button
+                  onClick={() => onDelete(issue._id)}
+                  style={{
+                    padding: '0.25rem 0.75rem',
+                    border: '1px solid #dc3545',
+                    borderRadius: '4px',
+                    background: #fff,
+                    color: '#dc3545',
+                    fontSize: 0.85,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Delete
+                </button>
               </div>
             </li>
           ))}
