@@ -1,88 +1,93 @@
-import axios, { AxiosInstance, AxiosError } from 'axios';
+import axios from 'axios';
 
-type Issue = {
-  _id?: string;
-  title: string;
-  description: string;
-  status: 'Open' | 'In Progress' | 'Resolved';
-  priority: 'Low' | 'Medium' | 'High';
-  tag: 'Bug' | 'Feature' | 'Enhancement';
-  createdAt?: string;
-  updatedAt?: string;
-};
+/**
+ * @typedef {'Open' | 'In Progress' | 'Resolved'} IssueStatus
+ * @typedef {'Low' | 'Medium' | 'High'} IssuePriority
+ * @typedef {'Bug' | 'Feature' | 'Enhancement'} IssueTag
+ * @typedef {{ _id: string, title: string, description: string, status: IssueStatus, priority: IssuePriority, tag: IssueTag, createdAt?: string, updatedAt?: string }} Issue
+ * @template T
+ * @typedef {{ success: boolean, data?: T, error?: string }} ApiResult<T>
+ */
 
-type ApiResponse<T> = {
-  success: boolean;
-  data?: T;
-  error?: string;
-};
-
-type ListParams = {
-  status?: 'Open' | 'In Progress' | 'Resolved';
-  priority?: 'Low' | 'Medium' | 'High';
-  tag?: 'Bug' | 'Feature' | 'Enhancement';
-  q?: string;
-};
-
-// Create a typed axios instance
-const api: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000',
+const http = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5001',
   headers: { 'Content-Type': 'application/json' },
 });
 
-// Generic fetch with error wrapping
-async function fetchWrapper<T>(promise: Promise<ApiResponse<T>>): Promise<{
-  success: boolean;
-  data?: T;
-  error?: string;
-}> {
+/**
+ * @template T
+ * @param {Promise<import('axios').AxiosResponse<{ success?: boolean, data?: T, error?: string, message?: string } | T>>} promise
+ * @returns {Promise<ApiResult<T>>}
+ */
+async function fetchWrapper(promise) {
   try {
     const response = await promise;
-    return { success: response.success, data: response.data, error: response.error };
-  } catch (err: unknown) {
-    const axiosErr = err as AxiosError;
+    return {
+      success: response.data?.success ?? true,
+      data: response.data?.data ?? response.data,
+      error: response.data?.error,
+    };
+  } catch (err) {
     return {
       success: false,
-      error: axiosErr.response?.data?.error || axiosErr.message || 'Request failed',
+      error: err.response?.data?.error || err.response?.data?.message || err.message || 'Request failed',
     };
   }
 }
 
-// LIST — GET /issues?status=&priority=&tag=&q=
-export async function listIssues(params: ListParams = {}): Promise<ApiResponse<Issue[]>> {
+/**
+ * @param {{ status?: IssueStatus, priority?: IssuePriority, tag?: IssueTag, q?: string }} [params={}]
+ * @returns {Promise<ApiResult<Issue[]>>}
+ */
+export async function listIssues(params = {}) {
   const query = new URLSearchParams();
   if (params.status) query.append('status', params.status);
   if (params.priority) query.append('priority', params.priority);
   if (params.tag) query.append('tag', params.tag);
-  if (params.q) query.append('q', params.q);
-
-  return fetchWrapper<Issue[]>(api.get(`/issues?${query.toString()}`));
+  if (params.q) query.append('search', params.q);
+  return fetchWrapper(http.get(`/api/issues?${query.toString()}`));
 }
 
-// CREATE — POST /issues
-export async function createIssue(issue: {
-  title: string;
-  description?: string;
-  status?: 'Open' | 'In Progress' | 'Resolved';
-  priority?: 'Low' | 'Medium' | 'High';
-  tag?: 'Bug' | 'Feature' | 'Enhancement';
-}): Promise<ApiResponse<Issue>> {
-  return fetchWrapper<Issue>(api.post('/issues', issue));
+/**
+ * @param {{ title: string, description?: string, status?: IssueStatus, priority?: IssuePriority, tag?: IssueTag }} issue
+ * @returns {Promise<ApiResult<Issue>>}
+ */
+export async function createIssue(issue) {
+  return fetchWrapper(http.post('/api/issues', issue));
 }
 
-// UPDATE — PUT /issues/:id
-export async function updateIssue(id: string, issue: Partial<Issue>): Promise<ApiResponse<Issue>> {
-  return fetchWrapper<Issue>(api.put(`/issues/${id}`, issue));
+/**
+ * @param {string} id
+ * @param {Partial<Issue>} issue
+ * @returns {Promise<ApiResult<Issue>>}
+ */
+export async function updateIssue(id, issue) {
+  return fetchWrapper(http.put(`/api/issues/${id}`, issue));
 }
 
-// DELETE — DELETE /issues/:id
-export async function deleteIssue(id: string): Promise<ApiResponse<void>> {
-  return fetchWrapper<void>(api.delete(`/issues/${id}`));
+/**
+ * @param {string} id
+ * @returns {Promise<ApiResult<{}>>}
+ */
+export async function deleteIssue(id) {
+  return fetchWrapper(http.delete(`/api/issues/${id}`));
 }
 
-// SEARCH — GET /issues?q=
-export async function searchIssues(q: string): Promise<ApiResponse<Issue[]>> {
-  return fetchWrapper<Issue[]>(api.get(`/issues?q=${encodeURIComponent(q)}`));
+/**
+ * @param {string} q
+ * @returns {Promise<ApiResult<Issue[]>>}
+ */
+export async function searchIssues(q) {
+  return fetchWrapper(http.get(`/api/issues?search=${encodeURIComponent(q)}`));
 }
+
+const api = {
+  http,
+  listIssues,
+  createIssue,
+  updateIssue,
+  deleteIssue,
+  searchIssues,
+};
 
 export default api;

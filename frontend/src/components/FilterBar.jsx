@@ -3,9 +3,10 @@ import React from 'react';
 /**
  * FilterBar — controlled filter bar.
  *
- * Props:
- *  - onStatusChange: (status: 'all' | 'open' | 'in-progress' | 'resolved') => void
- *  - activeStatus: the currently active filter status
+ * @param {{
+ *   onStatusChange: (status: 'all' | 'open' | 'in-progress' | 'resolved') => void,
+ *   activeStatus?: 'all' | 'open' | 'in-progress' | 'resolved'
+ * }} props
  */
 const FilterBar = ({ onStatusChange, activeStatus = 'all' }) => {
   const statuses = ['all', 'open', 'in-progress', 'resolved'];
@@ -18,10 +19,10 @@ const FilterBar = ({ onStatusChange, activeStatus = 'all' }) => {
             padding: '0.5rem 1rem',
             borderRadius: '6px',
             border: activeStatus === status ? '2px solid #1d4ed8' : '1px solid #dee2e6',
-            background: activeStatus === status ? '#effective6ff' : '#fff',
+            background: activeStatus === status ? '#eff6ff' : '#fff',
             color: activeStatus === status ? '#1d4ed8' : '#555',
             cursor: 'pointer',
-            fontSize: 0.9,
+            fontSize: '0.9rem',
           }}
           onClick={() => onStatusChange(status)}
         >
